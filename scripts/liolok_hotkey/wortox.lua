@@ -133,8 +133,15 @@ local function GetLeftMostNonEmptyJar() -- to find left-most non-empty Jar to ta
   return right_most_jar -- return right-most Jar if all Jars are empty
 end
 
+local function IsWalkButtonDown()
+  return TheInput:IsControlPressed(CONTROL_MOVE_UP)
+    or TheInput:IsControlPressed(CONTROL_MOVE_DOWN)
+    or TheInput:IsControlPressed(CONTROL_MOVE_LEFT)
+    or TheInput:IsControlPressed(CONTROL_MOVE_RIGHT)
+end
+
 fn.UseSoulJar = function()
-  if ThePlayer:HasTag('busy') then return ThePlayer:DoTaskInTime(FRAMES, fn.UseSoulJar) end -- delay until not busy
+  if ThePlayer:HasTag('busy') or IsWalkButtonDown() then return ThePlayer:DoTaskInTime(FRAMES, fn.UseSoulJar) end -- delay until not busy
 
   if IsInCD('Soul Jar', 0.5) then return end -- wait for cooldown
 
