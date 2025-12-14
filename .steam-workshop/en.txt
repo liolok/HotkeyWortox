@@ -14,6 +14,7 @@ No need to restart game, [url=https://steamcommunity.com/sharedfiles/filedetails
 [*]Soul Hop in Place: Jump at position of character.
 [*]Soul Hop to Object: Jump to passible position of object under mouse cursor, where will play portal animation.
 [*]Soul Hop to Furthest: Jump to furthest passible position directed by the mouse cursor, where will play portal animation.
+[*]Soul Hop Back Home: Hold Ctrl + Alt and press this key to set your position as home.
 [*]Craft Knabsack
 [*]Craft Twintailed Heart
 [*]Check/Announce Land Explored Percent
@@ -28,8 +29,8 @@ No need to restart game, [url=https://steamcommunity.com/sharedfiles/filedetails
 
 [h2]Acknowledgements[/h2]
 [list]
-[*]liang: Soul Jar storing/taking operation
 [*]萌萌的新: Soul Hop target position calculation
+[*]Huanyue: Soul Hop Back Home operation
 [/list]
 
 [hr][/hr]

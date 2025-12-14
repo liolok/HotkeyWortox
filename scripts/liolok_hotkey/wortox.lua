@@ -1,6 +1,7 @@
 local fn = {}
 local T = TUNING.HOTKEY_WORTOX or {}
 local S = STRINGS.HOTKEY_WORTOX or {}
+local Data = require('liolok_hotkey/persistent_data')('HotkeyWortox')
 
 local function dbg(...) return T.DEBUG and print('Hotkey for Wortox: ' .. string.format(...)) end
 
@@ -261,6 +262,42 @@ fn.BlinkInPlace = function() return BlinkTo('player') end
 fn.BlinkToEntity = function() return BlinkTo('entity') end
 fn.BlinkToMostFar = function() return BlinkTo('furthest') end
 
+local function Tip(message)
+  local talker, time, no_anim, force = Get(ThePlayer, 'components', 'talker'), nil, true, true
+  return talker and talker:Say(message, time, no_anim, force)
+end
+
+fn.BlinkBackHome = function()
+  if IsInCD('Soul Hop Back Home', 2) then return end
+
+  local session_id = TheNet:GetSessionIdentifier()
+  if not session_id then return end
+
+  if TheInput:IsKeyDown(KEY_CTRL) and TheInput:IsKeyDown(KEY_ALT) then
+    local x, z = Get(ThePlayer, 'GetPosition', 'x'), Get(ThePlayer, 'GetPosition', 'z')
+    if type(x) == 'number' and type(z) == 'number' then
+      Data:SetValue(session_id .. '_home_position_x', x)
+      Data:SetValue(session_id .. '_home_position_z', z)
+      Data:Save()
+      return Tip(S.MOD_NAME .. S.HOME_POSITION_SET)
+    end
+  else
+    Data:Load()
+    local x, z = Data:GetValue(session_id .. '_home_position_x'), Data:GetValue(session_id .. '_home_position_z')
+    if type(x) == 'number' and type(z) == 'number' then
+      StartThread(function()
+        fn.UseSoulJar()
+        Sleep(0.5)
+        SendRPCToServer(RPC.DoActionOnMap, ACTIONS.BLINK_MAP.code, x, z)
+        Sleep(0.5)
+        fn.UseSoulJar()
+      end)
+    else
+      return Tip(S.MOD_NAME .. S.HOME_POSITION_NOT_SET_YET)
+    end
+  end
+end
+
 fn.RefreshBlinkMarkers = function(self) -- inject playercontroller component
   local OldOnUpdate = self.OnUpdate
   function self:OnUpdate(...)
@@ -291,11 +328,6 @@ fn.MakeReviver = function() return Make('wortox_reviver') end -- Twintailed Hear
 
 --------------------------------------------------------------------------------
 -- Other | 其它
-
-local function Tip(message)
-  local talker, time, no_anim, force = Get(ThePlayer, 'components', 'talker'), nil, true, true
-  return talker and talker:Say(message, time, no_anim, force)
-end
 
 local function GetLandPercentMessage()
   local percent = Get(ThePlayer, 'GetSeeableTilePercent')

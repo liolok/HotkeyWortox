@@ -122,6 +122,14 @@ Switch(
     '精准和最远灵魂跳跃的传送位置的提示接近零动画。'
   )
 )
+Hotkey(
+  'BlinkBackHome',
+  T('Soul Hop Back Home', '灵魂跳跃回家'),
+  T(
+    'Hold Ctrl + Alt and press this key to set your position as home.',
+    '按住 Ctrl + Alt 再按此键，将你的位置设为基地。'
+  )
+)
 
 Header('Quick Craft', '快速制作')
 Hotkey('MakeNabBag', T('Craft Knabsack', '制作强抢袋'))
