@@ -100,6 +100,8 @@ end
 
 local function ToggleJar(jar) return SendRPCToServer(RPC.UseItemFromInvTile, ACTIONS.RUMMAGE.code, jar) end
 
+local function CloseJar(jar) return Get(jar, 'replica', 'container', '_isopen') and ToggleJar(jar) end
+
 local function GetRightMostNonFullJar() -- to find right-most non-full Jar to store Soul
   local inventory = Inv()
   if not inventory then return end
@@ -172,24 +174,23 @@ fn.UseSoulJar = function()
   local jar = is_storing and GetRightMostNonFullJar() or GetLeftMostNonEmptyJar()
   local is_jar_open = Get(jar, 'replica', 'container', '_isopen')
   if not is_jar_open then ToggleJar(jar) end -- open jar if not already open
-  return ThePlayer:DoTaskInTime(is_jar_open and 0 or 0.4, function() -- wait to ensure jar is open
+  return ThePlayer:DoTaskInTime(0.4, function() -- wait to ensure jar is open
     local n = math.abs(count - target) -- number of Soul to move
-    if n == 0 then return ToggleJar(jar) end -- no need to move Soul, skip to close Jar
-
-    if is_storing then
-      local soul_in_jar = Get(jar, 'replica', 'container'):GetItemInSlot(1)
-      local soul_count_in_jar = Get(soul_in_jar, 'replica', 'stackable', 'StackSize') or 0
-      local available_storage = (TUNING.STACK_SIZE_SMALLITEM or 40) - soul_count_in_jar
-      local num = math.min(n, available_storage)
-      dbg('Moving %d Soul from slot %d of inventory bar into Soul Jar', num, slot)
-      local source_slot, destination_container = slot, jar
-      SendRPCToServer(RPC.MoveInvItemFromCountOfSlot, source_slot, destination_container, num)
-    else
-      dbg('Moving %d Soul out of Soul Jar to inventory bar', n)
-      local source_slot, source_container, destination_container = 1, jar, ThePlayer
-      SendRPCToServer(RPC.MoveItemFromCountOfSlot, source_slot, source_container, destination_container, n)
+    if n > 0 then
+      if is_storing then
+        local percent = Get(jar, 'replica', 'inventoryitem', 'classified', 'percentused', 'value')
+        if type(percent) == 'number' and percent < 100 then
+          dbg('Moving %d Soul from slot %d of inventory bar into Soul Jar', n, slot)
+          local source_slot, destination_container = slot, jar
+          SendRPCToServer(RPC.MoveInvItemFromCountOfSlot, source_slot, destination_container, n)
+        end
+      else
+        dbg('Moving %d Soul out of Soul Jar to inventory bar', n)
+        local source_slot, source_container, destination_container = 1, jar, ThePlayer
+        SendRPCToServer(RPC.MoveItemFromCountOfSlot, source_slot, source_container, destination_container, n)
+      end
     end
-    return ToggleJar(jar) -- close Jar
+    return ToggleJar(jar)
   end)
 end
 
