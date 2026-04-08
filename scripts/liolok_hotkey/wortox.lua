@@ -163,7 +163,7 @@ fn.UseSoulJar = function()
   local max_souls = TUNING.WORTOX_MAX_SOULS or 20 -- overload limit
   local increase_per = TUNING.SKILLS.WORTOX.FILLED_SOULJAR_SOULCAP_INCREASE_PER or 5
   if skill:IsActivated('wortox_souljar_2') then max_souls = max_souls + increase_per * jar_amount end
-  local is_greedy = T.GREED and (ThePlayer.wortox_inclination == 'naughty')
+  local is_greedy = T.GREED_FORCED or (T.GREED and (ThePlayer.wortox_inclination == 'naughty'))
   local target = max_souls - (is_greedy and 0 or 10)
   if target > 40 then target = 40 end
 

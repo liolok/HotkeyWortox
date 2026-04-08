@@ -5,7 +5,8 @@ if GLOBAL.kleifileexists(MODROOT .. lang .. '.lua') then modimport(lang) end
 TUNING.HOTKEY_WORTOX = {}
 local T = TUNING.HOTKEY_WORTOX
 T.DEBUG = GetModConfigData('debug_mode')
-T.GREED = GetModConfigData('greed_mode')
+T.GREED = GetModConfigData('greed_mode') ~= false -- backward compitability
+T.GREED_FORCED = GetModConfigData('greed_mode') == 'forced'
 T.SPIN_MARKER = not GetModConfigData('static_blink_marker')
 T.handler = {} -- config name to key event handlers
 

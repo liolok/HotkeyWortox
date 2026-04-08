@@ -83,14 +83,20 @@ Hotkey(
     '操作灵魂罐，使物品栏灵魂数量趋近于「差 10 达到过载上限，且不超过 40」'
   )
 )
-Switch(
-  'greed_mode',
-  T('Greed Mode', '贪婪模式'),
-  T(
-    'When Naughty inclined, pull up the target number of "Balance Soul" to overload limit, no more reducing by ten.',
-    '淘气包倾向时，将「存取灵魂」的目标数量拉满至过载上限，不再减十。'
-  )
-)
+configuration_options[#configuration_options + 1] = {
+  name = 'greed_mode',
+  label = T('Greed Mode', '贪婪模式'),
+  hover = T(
+    'Pull up the target number of "Balance Soul" to overload limit, no more reducing by ten.',
+    '将「存取灵魂」的目标数量拉满至过载上限，不再减十。'
+  ),
+  options = {
+    { data = false, description = T('Off', '关闭') },
+    { data = true, description = T('On', '开启'), hover = T('Only if Naughty inclined', '仅限淘气包倾向') },
+    { data = 'forced', description = T('Forced On', '强制开启') },
+  },
+  default = false,
+}
 
 Header('Soul Hop', '灵魂跳跃')
 Hotkey(
