@@ -274,6 +274,8 @@ fn.BlinkBackHome = function()
   local session_id = TheNet:GetSessionIdentifier()
   if not session_id then return end
 
+  Data:Load()
+
   if TheInput:IsKeyDown(KEY_CTRL) and TheInput:IsKeyDown(KEY_ALT) then
     local x, z = Get(ThePlayer, 'GetPosition', 'x'), Get(ThePlayer, 'GetPosition', 'z')
     if type(x) == 'number' and type(z) == 'number' then
@@ -283,7 +285,6 @@ fn.BlinkBackHome = function()
       return Tip(S.MOD_NAME .. S.HOME_POSITION_SET)
     end
   else
-    Data:Load()
     local x, z = Data:GetValue(session_id .. '_home_position_x'), Data:GetValue(session_id .. '_home_position_z')
     if type(x) == 'number' and type(z) == 'number' then
       StartThread(function()
