@@ -215,6 +215,7 @@ local function CanBlink()
     and (Inv() and not Inv():GetActiveItem()) -- nothing is blocking mouse cursor
     and not TheInput:GetHUDEntityUnderMouse() -- cursor not hovering HUD like clock or inventory bar
     and not IS_EQUIP_BLOCKING_BLINK[Get(Inv():GetEquippedItem(EQUIPSLOTS.HANDS), 'prefab')] -- hand equipment not blocking blink
+    and not Get(ThePlayer, 'HUD', 'controls', 'TMI', 'IsTooManyItemsMenuShow') -- Too Many Items
     and not Get(T, 'CONTROLS', 'CPMAPanel', 'IsShow') -- 圆形摆放：https://steamcommunity.com/sharedfiles/filedetails/?id=2914336761
     and not (type(rawget(_G, 'IsBSPJPlayHelperReady')) == 'function' and _G.IsBSPJPlayHelperReady()) -- 基地投影：https://steamcommunity.com/sharedfiles/filedetails/?id=2928652892
 end
