@@ -15,7 +15,7 @@ end
 local function Get(head_node, ...)
   local current = head_node
   for _, key in ipairs({ ... }) do
-    if not current then return end
+    if type(current) ~= 'table' then return end
 
     local next = current[key]
     if type(next) == 'function' then
