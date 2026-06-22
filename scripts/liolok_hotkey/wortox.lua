@@ -89,9 +89,12 @@ end
 --------------------------------------------------------------------------------
 -- wortox_souljar | Soul Jar | 灵魂罐
 
-local function ToggleJar(jar) return SendRPCToServer(RPC.UseItemFromInvTile, ACTIONS.RUMMAGE.code, jar) end
-
-local function CloseJar(jar) return Get(jar, 'replica', 'container', '_isopen') and ToggleJar(jar) end
+local function IsWalkButtonDown()
+  return TheInput:IsControlPressed(CONTROL_MOVE_UP)
+    or TheInput:IsControlPressed(CONTROL_MOVE_DOWN)
+    or TheInput:IsControlPressed(CONTROL_MOVE_LEFT)
+    or TheInput:IsControlPressed(CONTROL_MOVE_RIGHT)
+end
 
 local function GetRightMostNonFullJar() -- to find right-most non-full Jar to store Soul
   local left_most_jar
@@ -119,12 +122,7 @@ local function GetLeftMostNonEmptyJar() -- to find left-most non-empty Jar to ta
   return right_most_jar -- return right-most Jar if all Jars are empty, to toggle it and cancel Soul Echo.
 end
 
-local function IsWalkButtonDown()
-  return TheInput:IsControlPressed(CONTROL_MOVE_UP)
-    or TheInput:IsControlPressed(CONTROL_MOVE_DOWN)
-    or TheInput:IsControlPressed(CONTROL_MOVE_LEFT)
-    or TheInput:IsControlPressed(CONTROL_MOVE_RIGHT)
-end
+local function ToggleJar(jar) return SendRPCToServer(RPC.UseItemFromInvTile, ACTIONS.RUMMAGE.code, jar) end
 
 fn.UseSoulJar = function()
   if ThePlayer:HasTag('busy') or IsWalkButtonDown() then return ThePlayer:DoTaskInTime(FRAMES, fn.UseSoulJar) end -- delay until not busy
@@ -177,7 +175,7 @@ fn.UseSoulJar = function()
         SendRPCToServer(RPC.MoveItemFromCountOfSlot, source_slot, source_container, destination_container, n)
       end
     end
-    return ToggleJar(jar)
+    if Get(jar, 'replica', 'container', '_isopen') then return ToggleJar(jar) end
   end)
 end
 
