@@ -13,18 +13,18 @@ end
 
 -- shortcut for code like `ThePlayer and ThePlayer.replica and ThePlayer.replica.inventory`
 local function Get(head_node, ...)
-  local current = head_node
+  local current_node = head_node
   for _, key in ipairs({ ... }) do
-    if type(current) ~= 'table' and type(current) ~= 'userdata' then return end
+    if type(current_node) ~= 'table' and type(current_node) ~= 'userdata' then return end
 
-    local next = current[key]
-    if type(next) == 'function' then
-      current = next(current) -- this could be `false` so avoid using `and next(current) or next` assignment
+    local next_node = current_node[key]
+    if type(next_node) == 'function' then -- for code like `ThePlayer.replica.inventory:GetActiveItem()`
+      current_node = next_node(current_node) -- this could be `false`/`nil` so avoid assigning with `and or`
     else
-      current = next
+      current_node = next_node
     end
   end
-  return current
+  return current_node
 end
 
 local function Ctl() return Get(ThePlayer, 'components', 'playercontroller') end
@@ -43,14 +43,11 @@ end
 -- wortox_soul | Soul | 灵魂
 
 local function GetLeastStackedSoul()
-  local inventory = Inv()
-  if not inventory then return end
-
   local least_stacked_soul, least_stacked_slot
   local min_stack_size = 1 + (TUNING.STACK_SIZE_SMALLITEM or 40)
   local total_amount = 0
-  for slot = 1, inventory:GetNumSlots() do -- look through all slots of inventory bar, left to right.
-    local item = inventory:GetItemInSlot(slot)
+  for slot = 1, Inv():GetNumSlots() do -- look through all slots of inventory bar, left to right.
+    local item = Inv():GetItemInSlot(slot)
     local prefab = Get(item, 'prefab')
     local stack_size = Get(item, 'replica', 'stackable', 'StackSize')
     if prefab == 'wortox_soul' and type(stack_size) == 'number' then
@@ -70,12 +67,9 @@ fn.UseSoul = function()
   local soul = GetLeastStackedSoul()
   if soul then
     if Get(TheWorld, 'ismastersim') then -- local forest-only world
-      local inventory = Inv()
-      return inventory and inventory:UseItemFromInvTile(soul)
+      return Inv():UseItemFromInvTile(soul)
     else
-      local controller = Ctl()
-      local buffered_action = BufferedAction(ThePlayer, nil, ACTIONS.EAT, soul)
-      return controller and controller:RemoteUseItemFromInvTile(buffered_action, soul)
+      return Ctl():RemoteUseItemFromInvTile(BufferedAction(ThePlayer, nil, ACTIONS.EAT, soul), soul)
     end
   end
 end
@@ -85,55 +79,44 @@ fn.DropSoul = function()
   local soul = GetLeastStackedSoul()
   if soul then
     if Get(TheWorld, 'ismastersim') then -- local forest-only world
-      local inventory = Inv()
-      return inventory and inventory:DropItemFromInvTile(soul)
+      return Inv():DropItemFromInvTile(soul)
     else
-      local controller = Ctl()
-      return controller and controller:RemoteDropItemFromInvTile(soul)
+      return Ctl():RemoteDropItemFromInvTile(soul)
     end
   end
 end
 
 --------------------------------------------------------------------------------
 -- wortox_souljar | Soul Jar | 灵魂罐
--- credit: workshop-3379520334 of liang
 
 local function ToggleJar(jar) return SendRPCToServer(RPC.UseItemFromInvTile, ACTIONS.RUMMAGE.code, jar) end
 
 local function CloseJar(jar) return Get(jar, 'replica', 'container', '_isopen') and ToggleJar(jar) end
 
 local function GetRightMostNonFullJar() -- to find right-most non-full Jar to store Soul
-  local inventory = Inv()
-  if not inventory then return end
-
   local left_most_jar
-  for i = inventory:GetNumSlots(), 1, -1 do -- look through all slots of inventory bar, right to right.
-    local item = inventory:GetItemInSlot(i)
-    local prefab = Get(item, 'prefab')
+  for i = Inv():GetNumSlots(), 1, -1 do -- look through all slots of inventory bar, right to left.
+    local item = Inv():GetItemInSlot(i)
     local percent = Get(item, 'replica', 'inventoryitem', 'classified', 'percentused', 'value')
-    if prefab == 'wortox_souljar' and type(percent) == 'number' then
+    if Get(item, 'prefab') == 'wortox_souljar' and type(percent) == 'number' then
       if percent < 100 then return item end
       left_most_jar = item
     end
   end
-  return left_most_jar -- return left-most Jar if all Jars are full
+  return left_most_jar -- return left-most Jar if all Jars are full, to toggle it and cancel Soul Echo.
 end
 
 local function GetLeftMostNonEmptyJar() -- to find left-most non-empty Jar to take Soul
-  local inventory = Inv()
-  if not inventory then return end
-
   local right_most_jar
-  for i = 1, inventory:GetNumSlots() do -- look through all slots of inventory bar, left to right.
-    local item = inventory:GetItemInSlot(i)
-    local prefab = Get(item, 'prefab')
+  for i = 1, Inv():GetNumSlots() do -- look through all slots of inventory bar, left to right.
+    local item = Inv():GetItemInSlot(i)
     local percent = Get(item, 'replica', 'inventoryitem', 'classified', 'percentused', 'value')
-    if prefab == 'wortox_souljar' and type(percent) == 'number' then
+    if Get(item, 'prefab') == 'wortox_souljar' and type(percent) == 'number' then
       if percent > 0 then return item end
       right_most_jar = item
     end
   end
-  return right_most_jar -- return right-most Jar if all Jars are empty
+  return right_most_jar -- return right-most Jar if all Jars are empty, to toggle it and cancel Soul Echo.
 end
 
 local function IsWalkButtonDown()
@@ -151,7 +134,7 @@ fn.UseSoulJar = function()
   local inv, skill = Inv(), Get(ThePlayer, 'components', 'skilltreeupdater')
   if not (inv and skill and skill:IsActivated('wortox_souljar_1')) then return end -- can not use Jar at all
 
-  local cursor = Get(inv:GetActiveItem(), 'prefab') -- return Soul or Soul Jar on cursor to inventory
+  local cursor = Get(inv:GetActiveItem(), 'prefab') -- return Soul or Jar on cursor to inventory
   if cursor == 'wortox_soul' or cursor == 'wortox_souljar' then inv:ReturnActiveItem() end
 
   local has_jar, jar_amount = inv:Has('wortox_souljar', 1, false) -- at least one Jar, no need to check all container.
@@ -172,8 +155,7 @@ fn.UseSoulJar = function()
   dbg('Inventory bar has %d Soul in total', count)
   local is_storing = count > target
   local jar = is_storing and GetRightMostNonFullJar() or GetLeftMostNonEmptyJar()
-  local is_jar_open = Get(jar, 'replica', 'container', '_isopen')
-  if not is_jar_open then ToggleJar(jar) end -- open jar if not already open
+  if not Get(jar, 'replica', 'container', '_isopen') then ToggleJar(jar) end -- open jar if not already open
   return ThePlayer:DoTaskInTime(0.4, function() -- wait to ensure jar is open
     local n = math.abs(count - target) -- number of Soul to move
     if n > 0 then
