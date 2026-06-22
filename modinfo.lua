@@ -138,6 +138,12 @@ Hotkey(
     '按住 Ctrl + Alt 再按此键，将你的位置设为基地。'
   )
 )
+Switch(
+  'use_jar_when_blink_home',
+  T('Auto Balance Soul', '自动存取灵魂'),
+  T('"Balance Soul" before and after "Soul Hop Back Home"', '「灵魂跳跃回家」前后「存取灵魂」'),
+  true -- default on
+)
 
 Header('Quick Craft', '快速制作')
 Hotkey('MakeNabBag', T('Craft Knabsack', '制作强抢袋'))

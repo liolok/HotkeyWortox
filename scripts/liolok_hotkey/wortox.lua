@@ -273,13 +273,17 @@ fn.BlinkBackHome = function()
   else
     local x, z = Data:GetValue(session_id .. '_home_position_x'), Data:GetValue(session_id .. '_home_position_z')
     if type(x) == 'number' and type(z) == 'number' then
-      StartThread(function()
-        fn.UseSoulJar()
-        Sleep(0.5)
-        SendRPCToServer(RPC.DoActionOnMap, ACTIONS.BLINK_MAP.code, x, z)
-        Sleep(0.5)
-        fn.UseSoulJar()
-      end)
+      if T.USE_JAR_WHEN_BLINK_HOME then
+        return StartThread(function()
+          fn.UseSoulJar()
+          Sleep(0.5)
+          SendRPCToServer(RPC.DoActionOnMap, ACTIONS.BLINK_MAP.code, x, z)
+          Sleep(0.5)
+          fn.UseSoulJar()
+        end)
+      else
+        return SendRPCToServer(RPC.DoActionOnMap, ACTIONS.BLINK_MAP.code, x, z)
+      end
     else
       return Tip(S.MOD_NAME .. S.HOME_POSITION_NOT_SET_YET)
     end

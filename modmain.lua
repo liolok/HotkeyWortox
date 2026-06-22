@@ -8,6 +8,7 @@ T.DEBUG = GetModConfigData('debug_mode')
 T.GREED = GetModConfigData('greed_mode') ~= false -- backward compitability
 T.GREED_FORCED = GetModConfigData('greed_mode') == 'forced'
 T.SPIN_MARKER = not GetModConfigData('static_blink_marker')
+T.USE_JAR_WHEN_BLINK_HOME = GetModConfigData('use_jar_when_blink_home')
 T.handler = {} -- config name to key event handlers
 
 modimport('keybind')
