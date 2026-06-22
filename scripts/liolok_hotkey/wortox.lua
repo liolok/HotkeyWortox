@@ -162,6 +162,11 @@ fn.UseSoulJar = function()
       if is_storing then
         local percent = Get(jar, 'replica', 'inventoryitem', 'classified', 'percentused', 'value')
         if type(percent) == 'number' and percent < 100 then
+          local max = math.ceil((1 - percent / 100) * 40) -- how many Soul could this jar could store
+          if n > max then
+            dbg('Not enough storage available to store %d Soul', n)
+            n = max
+          end
           dbg('Moving %d Soul from slot %d of inventory bar into Soul Jar', n, slot)
           local source_slot, destination_container = slot, jar
           SendRPCToServer(RPC.MoveInvItemFromCountOfSlot, source_slot, destination_container, n)
