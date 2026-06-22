@@ -251,7 +251,7 @@ fn.BlinkToMostFar = function() return BlinkTo('furthest') end
 
 local function Tip(message)
   local talker, time, no_anim, force = Get(ThePlayer, 'components', 'talker'), nil, true, true
-  return talker and talker:Say(message, time, no_anim, force)
+  return talker and talker:Say(S.MOD_NAME .. message, time, no_anim, force)
 end
 
 fn.BlinkBackHome = function()
@@ -268,7 +268,7 @@ fn.BlinkBackHome = function()
       Data:SetValue(session_id .. '_home_position_x', x)
       Data:SetValue(session_id .. '_home_position_z', z)
       Data:Save()
-      return Tip(S.MOD_NAME .. S.HOME_POSITION_SET)
+      return Tip(S.HOME_POSITION_SET)
     end
   else
     local x, z = Data:GetValue(session_id .. '_home_position_x'), Data:GetValue(session_id .. '_home_position_z')
@@ -285,7 +285,7 @@ fn.BlinkBackHome = function()
         return SendRPCToServer(RPC.DoActionOnMap, ACTIONS.BLINK_MAP.code, x, z)
       end
     else
-      return Tip(S.MOD_NAME .. S.HOME_POSITION_NOT_SET_YET)
+      return Tip(S.HOME_POSITION_NOT_SET_YET)
     end
   end
 end
