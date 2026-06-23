@@ -175,7 +175,7 @@ fn.UseSoulJar = function()
         SendRPCToServer(RPC.MoveItemFromCountOfSlot, source_slot, source_container, destination_container, n)
       end
     end
-    if Get(jar, 'replica', 'container', '_isopen') then return ToggleJar(jar) end
+    return ToggleJar(jar)
   end)
 end
 
