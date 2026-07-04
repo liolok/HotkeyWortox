@@ -318,6 +318,54 @@ local function Make(prefab) return SendRPCToServer(RPC.MakeRecipeFromMenu, Get(A
 fn.MakeNabBag = function() return Make('wortox_nabbag') end -- Knabsack | 强抢袋
 fn.MakeReviver = function() return Make('wortox_reviver') end -- Twintailed Heart | 双尾心
 
+local function GivePlayer(target, item)
+  if not (target and item) then return end
+
+  local act = BufferedAction(ThePlayer, target, ACTIONS.GIVETOPLAYER, item)
+  local Inventory = Get(ThePlayer, 'components', 'inventory')
+  if Inventory and Get(TheWorld, 'ismastersim') then -- local forest-only world, player has inventory component.
+    return Inventory:ControllerUseItemOnSceneFromInvTile(item, target, act.action.code, act.action.mod_name)
+  else
+    return Ctl():RemoteControllerUseItemOnSceneFromInvTile(act, item)
+  end
+end
+
+local PLAYER_MAX_DISTANCE = 40
+
+fn.GiveReviver = function()
+  local reviver -- find the least fresh heart in inventory bar and backpack
+  local min_freshness = 1.01 -- 101%
+  for _, container in ipairs({ Inv(), Inv():GetOverflowContainer() }) do
+    for _, item in pairs(Get(container, 'GetItems') or {}) do
+      local perish = Get(item, 'replica', 'inventoryitem', 'classified', 'perish', 'value')
+      if Get(item, 'prefab') == 'wortox_reviver' and type(perish) == 'number' and perish ~= 63 then
+        local freshness = perish / 62
+        if freshness < min_freshness then
+          min_freshness = freshness
+          reviver = item
+        end
+      end
+    end
+  end
+  if not reviver then return Make('wortox_reviver') end -- no heart found, make a new one.
+
+  local ghost = ThePlayer:GetNearestPlayer(false) -- dead
+  if ghost and ThePlayer:IsNear(ghost, PLAYER_MAX_DISTANCE) then return GivePlayer(ghost, reviver) end
+
+  local nearest_player -- no ghost player found, give it to nearest player.
+  local min_distsq = PLAYER_MAX_DISTANCE * 2
+  local x, y, z = ThePlayer.Transform:GetWorldPosition()
+  for _, player in ipairs(FindPlayersInRange(x, y, z, PLAYER_MAX_DISTANCE)) do
+    if player ~= ThePlayer then -- skip yourself
+      local distsq = player:GetDistanceSqToPoint(x, y, z)
+      if distsq < min_distsq then
+        nearest_player, min_distsq = player, distsq
+      end
+    end
+  end
+  return GivePlayer(nearest_player, reviver)
+end
+
 --------------------------------------------------------------------------------
 -- Other | 其它
 

@@ -145,6 +145,15 @@ Hotkey('MakeReviver', T('Craft Twintailed Heart', '制作双尾心'))
 
 Header('Other', '其它')
 Hotkey(
+  'GiveReviver',
+  T('Give Twintailed Heart', '给予双尾心'),
+  T(
+    [[Give the least fresh Twintailed Heart to your nearest ghost or friend!
+Will make a new one if no heart found, press again to give then.]],
+    '把最不新鲜的双尾心给予离你最近的鬼魂或者队友！\n没找到心的话会做一个，做好了再按再给。'
+  )
+)
+Hotkey(
   'TipLandPercent',
   T('Check Land Explored Percent', '查看陆地探索百分比'),
   T('Could also input /alp to announce to the team', '也可以输入 /alp 宣告给队友')

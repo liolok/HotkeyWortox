@@ -17,6 +17,7 @@ No need to restart game, [url=https://steamcommunity.com/sharedfiles/filedetails
 [*]Soul Hop Back Home: Hold Ctrl + Alt and press this key to set your position as home.
 [*]Craft Knabsack
 [*]Craft Twintailed Heart
+[*]Give Twintailed Heart: Give the least fresh Twintailed Heart to your nearest ghost or friend!
 [*]Check/Announce Land Explored Percent
 [/list]
 
