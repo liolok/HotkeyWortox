@@ -17,6 +17,15 @@ dst_compatible = true
 client_only_mod = true
 icon = 'wortox.tex'
 icon_atlas = 'wortox.xml'
+configuration_options = {}
+
+keys_placeholder = {
+  {
+    description = T('Please Enable Mod First', '请先启用模组'),
+    hover = T('Please "Enable" this mod and click "Apply"', '请「启用」本模组并点击「应用」'),
+    data = 'KEY_DISABLED',
+  },
+}
 
 local keyboard = { -- from STRINGS.UI.CONTROLSSCREEN.INPUTS[1] of strings.lua, need to match constants.lua too.
   { 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'Print', 'ScrolLock', 'Pause' },
@@ -48,8 +57,6 @@ for i = 1, #numpad do
   keys[#keys + 1] = { description = 'Numpad ' .. key, data = 'KEY_KP_' .. key:upper() }
 end
 
-configuration_options = {}
-
 local function Switch(name, label, hover, default)
   configuration_options[#configuration_options + 1] = {
     name = name,
@@ -67,7 +74,7 @@ end
 
 local function Hotkey(name, label, hover)
   configuration_options[#configuration_options + 1] =
-    { name = name, label = label, hover = hover, options = keys, default = 'KEY_DISABLED' }
+    { name = name, label = label, hover = hover, options = keys_placeholder, default = 'KEY_DISABLED' }
 end
 
 Switch('debug_mode', T('Debug Mode', '调试模式'), T('Print log in console.', '在控制台打印日志'))
